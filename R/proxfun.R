@@ -13,7 +13,10 @@
 #'
 #' @details 
 #' This function calculates vertex proximities in graph \code{graph} with the 
-#' selected \code{method}. The \code{graph} has to be undirected and connected. 
+#' selected \code{method}. The \code{graph} has to be undirected, connected, and
+#' simple, i.e. without loops and multiple edges. Use [igraph::simplify()] to
+#' remove loops and multiple edges.
+#'
 #' Some of the methods support computation only for selected vertices, which 
 #' should be more efficient when needed. Supplying vertex IDs or names (if 
 #' present in the \code{graph}) to \code{v1} and \code{v2} will calculate
@@ -131,6 +134,7 @@ proxfun.igraph <- function(graph, method, v1 = NULL, v2 = v1,
   # proper functions are implemented
   if (igraph::is_directed(graph) | !igraph::is_connected(graph))
     stop("graph has to be undirected and connected")
+  .check_simple(graph)
 
   value <- match.arg(value)
 

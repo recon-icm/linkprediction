@@ -11,6 +11,27 @@ match_method <- function(method){
 
 
 
+## Proximity indices are defined for simple graphs. With loops or multiple edges
+## the scores would not match the definitions.
+.check_simple <- function(graph) {
+  if (igraph::is_simple(graph)) {
+    return(invisible(graph))
+  }
+  found <- c(
+    if (igraph::any_loop(graph)) "loops",
+    if (igraph::any_multiple(graph)) "multiple edges"
+  )
+  stop(
+    "graph has to be simple, but it has ",
+    paste(found, collapse = " and "),
+    ". Use `igraph::simplify()` to remove them.",
+    call. = FALSE
+  )
+}
+
+
+
+
 ## function checking correctness of vertices list
 check_vertices <- function(graph, v){
   if (is.null(v)){

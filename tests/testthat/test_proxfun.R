@@ -81,3 +81,39 @@ for(m in setdiff(all_methods, "act")) { # "act" has infinite scores on diagonal
     }
   )
 }
+
+
+
+# Graphs have to be simple ------------------------------------------------
+
+g_loop <- igraph::make_graph(c(1,1, 1,2, 2,3), directed = FALSE)
+g_multi <- igraph::make_graph(c(1,2, 1,2, 2,3), directed = FALSE)
+g_both <- igraph::make_graph(c(1,1, 1,2, 1,2, 2,3), directed = FALSE)
+
+test_that("Error says why the graph is not simple", {
+  expect_error(proxfun(g_loop, "cn"), "it has loops\\. Use")
+  expect_error(proxfun(g_multi, "cn"), "it has multiple edges\\. Use")
+  expect_error(proxfun(g_both, "cn"), "it has loops and multiple edges\\. Use")
+})
+
+test_that("Error is thrown for non-simple graphs for all methods", {
+  for(m in all_methods) {
+    expect_error(proxfun(g_loop, m), "graph has to be simple", info = m)
+    expect_error(proxfun(g_multi, m), "graph has to be simple", info = m)
+  }
+})
+
+test_that("'ra' works for a simplified graph (#24)", {
+  scores <- proxfun(igraph::simplify(g_both), "ra")
+  expected <- matrix(0, 3, 3)
+  expected[1, 3] <- expected[3, 1] <- 1 / 2
+  expect_equal(unname(scores), expected)
+})
+
+test_that("Error is thrown for non-simple network objects", {
+  skip_if_not_installed("network")
+  skip_if_not_installed("intergraph")
+  net <- network::network.initialize(3, directed = FALSE, multiple = TRUE)
+  network::add.edges(net, tail = c(1, 1, 2), head = c(2, 2, 3))
+  expect_error(proxfun(net, "cn"), "it has multiple edges")
+})

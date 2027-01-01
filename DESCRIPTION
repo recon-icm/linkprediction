@@ -1,6 +1,6 @@
 Package: linkprediction
 Title: Link Prediction Methods
-Version: 1.0-1
+Version: 2.0.0
 Authors@R: c( 
   person( "Michal", "Bojanowski", email="michal2992@gmail.com", 
     role=c("aut", "cre"), comment=c(ORCID="0000-0001-7503-852X")), 
@@ -22,6 +22,7 @@ Imports:
 Suggests:
   intergraph,
   knitr,
+  network,
   rmarkdown,
   testthat
 RoxygenNote: 7.3.2

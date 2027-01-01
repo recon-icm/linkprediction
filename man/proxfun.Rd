@@ -63,7 +63,10 @@ General function for calculating several types of vertex proximities in a graph.
 }
 \details{
 This function calculates vertex proximities in graph \code{graph} with the
-selected \code{method}. The \code{graph} has to be undirected and connected.
+selected \code{method}. The \code{graph} has to be undirected, connected, and
+simple, i.e. without loops and multiple edges. Use \code{\link[igraph:simplify]{igraph::simplify()}} to
+remove loops and multiple edges.
+
 Some of the methods support computation only for selected vertices, which
 should be more efficient when needed. Supplying vertex IDs or names (if
 present in the \code{graph}) to \code{v1} and \code{v2} will calculate
