@@ -61,8 +61,16 @@ coerce_result <- function(result, value, graph){
     result <- result[order(as.numeric(rownames(result))),
                      order(as.numeric(colnames(result)))]
     # create weighted graph
-    g <- igraph::graph_from_adjacency_matrix(result, weighted = TRUE, add.colnames = NA,
-                         mode = ifelse(igraph::is_directed(graph), "directed", "undirected"))
+    # - `unname()` so that vertex IDs do not become vertex names
+    # - "max" because scores may be asymmetric due to rounding errors, for which
+    #   igraph warns if mode is "undirected"
+    # - `diag = TRUE` because otherwise igraph >= 3.0.0 halves weights of loops
+    g <- igraph::graph_from_adjacency_matrix(
+      unname(result),
+      mode = ifelse(igraph::is_directed(graph), "directed", "max"),
+      weighted = TRUE,
+      diag = TRUE
+    )
     # empty original graph and add weighted graph to preserve structure
     g <- igraph::union(igraph::delete_edges(graph, igraph::E(graph)), g,
                      byname = FALSE)

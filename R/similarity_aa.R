@@ -4,7 +4,7 @@
 #
 # Adamic-Adar Index counts common neighbors with weigths equal to logarithms of
 #   neighbors degrees. This is a wrapper to an \pkg{igraph} function
-#   \code{\link[igraph]{similarity.invlogweighted}}.
+#   \code{\link[igraph]{similarity}} with \code{method="invlogweighted"}.
 #
 
 

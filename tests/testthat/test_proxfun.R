@@ -60,3 +60,24 @@ for(m in all_methods) {
   )
 }
 
+
+# Edge weights have to match the score matrix, including the loops, which igraph
+# 3.0.0 reads differently from the diagonal of an adjacency matrix (#39).
+# Scores are computed once, as "lhn_global" may differ between calls.
+for(m in setdiff(all_methods, "act")) { # "act" has infinite scores on diagonal
+  test_that(
+    paste("Graph weights match the score matrix for", sQuote(m)),
+    {
+      scores <- proxfun(g, method=m, value="matrix")
+      expect_no_warning(
+        result <- linkprediction:::coerce_result(scores, "graph", g)
+      )
+      expect_equal(igraph::V(result)$name, igraph::V(g)$name)
+      edges <- igraph::as_edgelist(result, names=FALSE)
+      weights <- matrix(0, nrow(scores), ncol(scores))
+      weights[edges] <- igraph::E(result)$weight
+      weights[edges[, 2:1]] <- igraph::E(result)$weight
+      expect_equal(weights, unname(as.matrix(scores)))
+    }
+  )
+}
