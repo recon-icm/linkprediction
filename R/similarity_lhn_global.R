@@ -8,7 +8,7 @@
 #
 
 similarity_lhn_global <- function(graph, v1, v2, theta = 0.5, ...){
-  lambda <- igraph::spectrum(graph)$value
+  lambda <- igraph::spectrum(graph)$values
   deg <- igraph::degree(graph)
   A <- igraph::as_adjacency_matrix(graph)
   #I <- Diagonal(nrow(adj))
