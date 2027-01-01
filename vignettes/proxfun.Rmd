@@ -39,6 +39,8 @@ As we will be discussing computing of proximity measures in a given graph $G$, w
 
 Other notation will be introduced below when needed.
 
+Throughout, we assume that $G$ is undirected, connected, and simple, i.e. it has no loops and no multiple edges. Function `proxfun()` throws an error otherwise. Loops and multiple edges can be removed with `igraph::simplify()`.
+
 
 
 
