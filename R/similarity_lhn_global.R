@@ -8,7 +8,12 @@
 #
 
 similarity_lhn_global <- function(graph, v1, v2, theta = 0.5, ...){
-  lambda <- igraph::spectrum(graph)$values
+  # By default igraph gives the eigenvalue largest in magnitude, which for
+  # bipartite graphs can be either the largest or the smallest one
+  lambda <- igraph::spectrum(
+    graph,
+    which = list(pos = "LA", howmany = 1)
+  )$values
   deg <- igraph::degree(graph)
   A <- igraph::as_adjacency_matrix(graph)
   #I <- Diagonal(nrow(adj))

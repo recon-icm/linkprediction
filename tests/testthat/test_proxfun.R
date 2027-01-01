@@ -63,7 +63,6 @@ for(m in all_methods) {
 
 # Edge weights have to match the score matrix, including the loops, which igraph
 # 3.0.0 reads differently from the diagonal of an adjacency matrix (#39).
-# Scores are computed once, as "lhn_global" may differ between calls.
 for(m in setdiff(all_methods, "act")) { # "act" has infinite scores on diagonal
   test_that(
     paste("Graph weights match the score matrix for", sQuote(m)),
@@ -116,4 +115,26 @@ test_that("Error is thrown for non-simple network objects", {
   net <- network::network.initialize(3, directed = FALSE, multiple = TRUE)
   network::add.edges(net, tail = c(1, 1, 2), head = c(2, 2, 3))
   expect_error(proxfun(net, "cn"), "it has multiple edges")
+})
+
+
+
+# Leicht-Holme-Newman global index ----------------------------------------
+
+test_that("'lhn_global' uses the largest eigenvalue (#41)", {
+  graphs <- list(
+    path = igraph::make_graph(~ a -- b -- c -- d), # bipartite
+    ring = igraph::make_ring(5) # not bipartite
+  )
+  for(graph in graphs) {
+    A <- as.matrix(igraph::as_adjacency_matrix(graph))
+    lambda <- max(eigen(A, symmetric = TRUE)$values)
+    deg <- rowSums(A)
+    expected <- solve(diag(nrow(A)) - 0.5 / lambda * A) / outer(deg, deg)
+    # A wrong eigenvalue is returned only in some of the calls
+    for(i in 1:20) {
+      scores <- as.matrix(proxfun(graph, "lhn_global"))
+      expect_equal(unname(scores), unname(expected))
+    }
+  }
 })
